@@ -223,8 +223,23 @@ hl.bind("CTRL + " .. mainMod .. " + K", hl.dsp.exec_cmd(navigate .. " win-up"))
 hl.bind("CTRL + " .. mainMod .. " + L", hl.dsp.exec_cmd(navigate .. " win-right"))
 
 -- Изменение размера активного окна (relative = true: на 50 px, без него Hyprland ставит абсолютный размер)
-hl.bind("SHIFT + " .. mainMod .. " + right", hl.dsp.window.resize({ x =  50, y =   0, relative = true }))
-hl.bind("SHIFT + " .. mainMod .. " + left",  hl.dsp.window.resize({ x = -50, y =   0, relative = true }))
+-- На ленте (раскладка scrolling) Hyprland 0.57 не пускает правый край колонки за экран:
+-- у края окно перестаёт расти. Там ширину меняет colresize (доля ширины экрана, до 1.0),
+-- а focus_fit_method = 1 (fit) сдвигает ленту так, чтобы колонка осталась видна целиком.
+local function ribbon_resize(dx, fallback)
+    return function()
+        local w  = hl.get_active_window()
+        local ws = w and w.workspace
+        if w and not w.floating and ws and ws.tiled_layout == "scrolling" then
+            local mon = w.monitor or hl.get_active_monitor()
+            hl.dispatch(hl.dsp.layout(string.format("colresize %+.4f", dx / (mon.width / mon.scale))))
+        else
+            hl.dispatch(fallback)
+        end
+    end
+end
+hl.bind("SHIFT + " .. mainMod .. " + right", ribbon_resize( 50, hl.dsp.window.resize({ x =  50, y =   0, relative = true })))
+hl.bind("SHIFT + " .. mainMod .. " + left",  ribbon_resize(-50, hl.dsp.window.resize({ x = -50, y =   0, relative = true })))
 hl.bind("SHIFT + " .. mainMod .. " + up",    hl.dsp.window.resize({ x =   0, y = -50, relative = true }))
 hl.bind("SHIFT + " .. mainMod .. " + down",  hl.dsp.window.resize({ x =   0, y =  50, relative = true }))
 
