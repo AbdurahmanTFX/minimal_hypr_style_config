@@ -352,6 +352,7 @@ class Dashboard {
     // Лента (воркспейс kRibbonWs) без профилей: формулу стола к ней не применяем.
     if (ws_raw == kRibbonWs) {
       on_ribbon_ = true;
+      profile_n_ = 0;
       profile_ = "";
       return;
     }
@@ -359,6 +360,7 @@ class Dashboard {
     ws_id_ = ((ws_raw - 1) / kProfileCount) + 1;
     int prof = ((ws_raw - 1) % kProfileCount) + 1;
     profile_ = "P" + std::to_string(prof);
+    profile_n_ = prof;
   }
 
   // Раскладка клавиатуры, которой пользовались последней ("main" в hyprctl).
@@ -1304,6 +1306,31 @@ class Dashboard {
     });
   }
 
+  // Профили 1 2 3 в одну строку, текущий подсвечен.
+  Element RenderProfileGrid() {
+    // Вне 1..kProfileCount (на ленте 0) подсвеченной клетки нет: все приглушены.
+    int cur = (profile_n_ >= 1 && profile_n_ <= kProfileCount) ? profile_n_ : 0;
+    Elements cells;
+    {
+      for (int c = 0; c < kProfileCount; ++c) {
+        int p = c + 1;
+        Element num = text(std::to_string(p)) | center |
+                      size(WIDTH, EQUAL, 7) | size(HEIGHT, EQUAL, 1);
+        Element cell;
+        if (p == cur) {
+          cell = border(num | bgcolor(Color::Cyan) |
+                        color(Color::Black) | bold) |
+                 color(Color::Cyan);
+        } else {
+          cell = border(num) | dim;
+        }
+        if (c > 0) cells.push_back(text(" "));
+        cells.push_back(cell);
+      }
+    }
+    return hbox(std::move(cells));
+  }
+
   Element RenderSys() {
     Elements rows;
     rows.push_back(text(time_str_) | color(Color::Yellow) | bold);
@@ -1336,6 +1363,7 @@ class Dashboard {
     rows.push_back(KV("layout", layout_, Color::White));
 
     rows.push_back(filler());
+    rows.push_back(RenderProfileGrid());
     rows.push_back(text("J/K nav  H/L brightness  Enter open  1-5 tab  Q quit") | dim);
     return vbox(std::move(rows));
   }
@@ -1598,6 +1626,7 @@ class Dashboard {
   int ws_id_ = 1;
   bool on_ribbon_ = false;  // активный воркспейс — лента (scroll)
   std::string profile_ = "P1";
+  int profile_n_ = 1;  // номер профиля 1..9 для сетки на вкладке SYS
 
   std::vector<NoteFile> note_files_;
   std::vector<std::string> quicknote_;

@@ -20,10 +20,24 @@ if is_ribbon "$RAW_ID"; then exit 0; fi
 BASE=$(base_ws_of $RAW_ID)
 CURRENT_PROF=$(profile_of $RAW_ID)
 
+# Строка профилей в pango-разметке: PROFILE_COUNT клеток через пробел, без переводов строк.
+# Выбранный профиль подсвечен, остальные приглушены.
+_profile_grid() {
+    local cur=$1 p color row=""
+    for p in $(seq 1 "$PROFILE_COUNT"); do
+        color='#3a3a3a'
+        if [ "$p" -eq "$cur" ]; then color='#8ea4a2'; fi
+        if [ "$p" -gt 1 ]; then row+=" "; fi
+        row+="<span foreground='${color}'>▆▆▆</span>"
+    done
+    printf '%s' "$row"
+}
+
 notify_profile() {
-    local prof=$1 base=$2
+    local prof=$1 base=$2 body
+    body=$(printf 'Рабочий стол %s\n%s' "$base" "$(_profile_grid "$prof")")
     notify-send -t 800 -h string:x-dunst-stack-tag:profile-indicator \
-        "P${prof}" "Рабочий стол ${base}"
+        "P${prof}" "$body"
 }
 
 case "$1" in
