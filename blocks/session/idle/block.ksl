@@ -1,0 +1,7 @@
+@block session.idle
+purpose hypridle timeouts: a warning at 9 minutes idle, the lock at 10
+kind    leaf
+thread  any
+files   hypridle.conf
+inv     a lock request while hyprlock runs starts no second hyprlock
+inv     after sleep the screen is turned on through hl.dsp.dpms, not a plain dispatch

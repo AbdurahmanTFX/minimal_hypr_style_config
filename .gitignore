@@ -26,6 +26,10 @@ MyScripts/overview/gen/
 MyScripts/backup/
 
 # Служебные файлы инструментов
+# Karkas: журналы прогонов агентов, тикеты и предложенные изменения схемы — рабочие данные
+.karkas/mcp/
+.karkas/tickets/
+.karkas/changes/
 .claude/
 MyScripts/.claude/
 MyScripts/memory/

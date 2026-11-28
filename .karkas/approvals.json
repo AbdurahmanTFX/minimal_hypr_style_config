@@ -1,0 +1,20 @@
+{
+  "api": {
+    "config": {
+      "hash": "ecc179a5d8e1014a"
+    }
+  },
+  "review": {
+    "overview.hidden_apps_view": "contract of config changed by C-0007",
+    "overview.profile_overview": "contract of config changed by C-0007",
+    "overview.toggles": "contract of config changed by C-0007",
+    "overview.ws_overview": "contract of config changed by C-0007",
+    "popups.launcher": "contract of config changed by C-0007",
+    "session.battery": "contract of config changed by C-0007",
+    "session.notify": "contract of config changed by C-0007",
+    "workspaces.hidden": "contract of config changed by C-0007",
+    "workspaces.nav": "contract of config changed by C-0007",
+    "workspaces.peek": "contract of config changed by C-0007",
+    "workspaces.profiles": "contract of config changed by C-0007"
+  }
+}

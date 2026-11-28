@@ -1,0 +1,9 @@
+@block workspaces.peek
+purpose show desktop: hides every window of the workspace, a second press brings them back
+kind    leaf
+thread  any
+files   MyScripts/show-desktop.sh
+fn      show_desktop()
+use     config
+inv     the windows come back in their former focus order
+inv     windows hidden by workspaces.hidden stay hidden after the second press

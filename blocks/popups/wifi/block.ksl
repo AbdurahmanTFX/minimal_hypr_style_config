@@ -1,0 +1,12 @@
+@block popups.wifi
+purpose FTXUI Wi-Fi manager over nmcli, with passwords for new secured networks
+kind    leaf
+thread  main
+files   MyScripts/wifi-popup.cpp
+call    popups.keys:latin_key
+call    popups.net:parse_status
+call    popups.net:wired
+inv     connecting to an unknown secured network asks for its password inside the popup
+inv     with Wi-Fi connected but traffic on the cable, the popup says the internet goes over the cable
+inv     the password field takes text as typed, without the layout mapping of hotkeys
+note    opened from the dashboard SYS tab (Enter on the network row)

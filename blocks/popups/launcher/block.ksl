@@ -1,0 +1,8 @@
+@block popups.launcher
+purpose shows or hides the dashboard window in kitty, starting it on first use
+kind    leaf
+thread  any
+files   MyScripts/toggle-dashboard.sh kitty-dashboard.conf
+fn      toggle_dashboard()
+use     config
+inv     one dashboard process at most; a second call hides or shows the same window

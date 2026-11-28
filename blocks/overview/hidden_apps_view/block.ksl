@@ -1,0 +1,21 @@
+@block overview.hidden_apps_view
+purpose panel listing the windows hidden in a profile, returning them one by one
+kind    leaf
+thread  main
+files   MyScripts/overview/src/hidden_apps_view.cpp
+call    overview.common.draw_helpers:set_color
+call    overview.common.layer_window:add_timer
+call    overview.common.layer_window:has_keyboard_focus
+call    overview.common.layer_window:init
+call    overview.common.layer_window:request_redraw
+call    overview.common.layer_window:run
+call    overview.common.layer_window:set_click_fn
+call    overview.common.layer_window:set_draw_fn
+call    overview.common.layer_window:set_key_fn
+call    overview.common.layer_window:stop
+call    overview.common.proc_helpers:spawn_detached
+call    workspaces.hidden:restore_addr
+call    overview.toggles:toggle_profile_overview
+use     config
+inv     while hidden the panel rereads nothing; it updates on keyboard focus or an explicit event
+inv     returning a window removes it from the hidden list of its profile only

@@ -1,0 +1,7 @@
+@block session.touchpad
+purpose turns the touchpad on or off through hyprctl eval, tells the new state
+kind    leaf
+thread  any
+files   MyScripts/toggle-touchpad.sh
+fn      toggle_touchpad()
+inv     each call flips the touchpad state kept in its state file

@@ -1,0 +1,25 @@
+@block overview.ws_overview
+purpose panel with the three workspaces plus the wide ribbon below as previews, the active one highlighted
+kind    leaf
+thread  main
+files   MyScripts/overview/src/ws_overview.cpp
+call    config:read_ws_profile
+call    overview.common.draw_helpers:rounded_rect
+call    overview.common.draw_helpers:set_color
+call    overview.common.draw_helpers:status_frame
+call    overview.common.layer_window:add_timer
+call    overview.common.layer_window:has_keyboard_focus
+call    overview.common.layer_window:init
+call    overview.common.layer_window:request_redraw
+call    overview.common.layer_window:run
+call    overview.common.layer_window:set_click_fn
+call    overview.common.layer_window:set_draw_fn
+call    overview.common.layer_window:set_key_fn
+call    overview.common.layer_window:stop
+call    overview.common.proc_helpers:active_monitor_size
+call    overview.common.proc_helpers:active_workspace_id
+call    overview.common.proc_helpers:spawn_detached
+inv     while hidden the panel rereads nothing; it updates on keyboard focus or an explicit event
+inv     a preview is captured before the workspace switch, never from an animation frame
+inv     the active workspace is taken from its real id, not from a cached file
+hist    T-0003 T-0003: panel gets the ribbon (workspace 100) as a wide preview under the three desks. -> State: OvState gets cur_is_...

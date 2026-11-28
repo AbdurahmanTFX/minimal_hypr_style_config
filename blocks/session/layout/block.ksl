@@ -1,0 +1,8 @@
+@block session.layout
+purpose shows a short RU or US note on a real keyboard layout change
+kind    leaf
+thread  any
+files   MyScripts/layout-notify.sh
+fn      layout_notify()
+inv     a config reload or another device's layout event shows nothing
+inv     the note plays no sound, stays out of the history

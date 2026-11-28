@@ -1,0 +1,11 @@
+@block popups.net
+purpose tells which link carries the internet now: cable or Wi-Fi
+kind    shared
+thread  main
+files   MyScripts/net_status.hpp
+fn      wired() -> bool
+fn      wifi() -> bool
+fn      idle_wifi() -> Link*
+fn      split_nmcli(std::string) -> std::vector<std::string>
+fn      parse_status(std::string, std::string) -> Status
+note    types: Link, Status

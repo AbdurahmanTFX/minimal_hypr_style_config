@@ -1,0 +1,24 @@
+@block overview.common.layer_window
+purpose a Wayland toplevel window with Cairo drawing, keys, timers, fades
+kind    leaf
+thread  main
+files   MyScripts/overview/common/layer_window.cpp MyScripts/overview/common/layer_window.hpp
+fn      init() -> bool
+fn      stop()
+fn      set_draw_fn(DrawFn)
+fn      set_key_fn(KeyFn)
+fn      set_click_fn(ClickFn)
+fn      add_timer(int, TimerFn)
+fn      request_redraw()
+fn      has_keyboard_focus() -> bool
+fn      hide_now()
+fn      show_now()
+fn      is_hidden() -> bool
+fn      wants_visible() -> bool
+fn      fade_in(int)
+fn      fade_out(int)
+fn      request_close()
+fn      is_running() -> bool
+fn      run() -> int
+inv     a non-Latin keysym is replaced by the symbol of the same key in the first layout
+note    types: LayerWindow

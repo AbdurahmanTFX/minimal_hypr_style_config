@@ -1,0 +1,17 @@
+@block workspaces.profiles
+purpose switches the three profiles of a workspace, Alt+Tab partner, moving windows
+kind    leaf
+thread  any
+files   MyScripts/profile-switch.sh
+fn      goto(int)
+fn      altab()
+fn      move_win(int)
+fn      set_altab(int)
+use     config
+inv     Alt+Tab swaps the current profile with its TAB partner
+inv     a profile number outside 1-9 changes nothing
+inv     on the ribbon goto, altab, set-altab, move-win change nothing, send no notification
+hist    T-0001 Grid code already in place; earlier failures were only the missing executable bit, restored by the main session. -> M...
+hist    T-0002 _profile_grid drew each cell as '███' (U+2588, full line height), so the three grid rows touched vertically and...
+hist    T-0003 profile-switch.sh did not know the ribbon: on workspace 100 its formulas would have acted on desk 1. -> Inserted afte...
+hist    T-0005 "_profile_grid now draws one row of PROFILE_COUNT cells '▆▆▆' with one space between cells, current #8ea4a2, oth..."

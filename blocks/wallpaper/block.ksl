@@ -1,0 +1,11 @@
+@block wallpaper
+purpose sets the wallpaper: static image or live video, next file, picker in yazi
+kind    leaf
+thread  any
+files   MyScripts/wallpaper-switch.sh MyScripts/wallpaper-pick.sh
+fn      static()
+fn      live()
+fn      toggle()
+fn      next()
+fn      wallpaper_pick()
+inv     toggle switches static to live or back; next keeps the mode, takes the next file

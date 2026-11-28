@@ -1,0 +1,13 @@
+@block workspaces.hidden
+purpose hides windows into a per-profile list, returns them one by one
+kind    leaf
+thread  any
+files   MyScripts/hidden-apps.sh
+fn      hide() -> void
+fn      restore_last() -> void
+fn      restore_addr(std::string, int, int) -> void
+use     config
+inv     each pair (workspace, profile) keeps its own list of hidden windows
+inv     panel windows (dashboard, overviews, hidden-apps-view) are never hidden
+inv     on the ribbon hide, restore_last change nothing, send no notification
+hist    T-0003 hidden-apps.sh did not know the ribbon: hide and restore-last on workspace 100 would have used the formula (desk 1). ...

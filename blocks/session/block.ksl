@@ -1,0 +1,3 @@
+@block session
+purpose the laptop session around the windows: idle, lock, notifications, power, input
+kind    group

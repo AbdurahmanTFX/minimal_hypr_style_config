@@ -1,0 +1,13 @@
+@block overview.toggles
+purpose shows or hides a panel window, starting its process on first use
+kind    leaf
+thread  any
+files   MyScripts/toggle-overview.sh MyScripts/toggle-profile-overview.sh MyScripts/toggle-hidden-apps.sh
+fn      toggle_overview()
+fn      toggle_profile_overview()
+fn      toggle_hidden_apps(int, int)
+use     config
+inv     a panel process starts once; later calls only show or hide its window
+inv     toggle_hidden_apps with base and profile opens the list of that profile
+inv     on the ribbon the profile overview, the hidden windows panel do not open
+hist    T-0003 The profile overview and hidden windows panel would open on the ribbon (workspace 100). -> toggle-profile-overview.sh...

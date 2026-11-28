@@ -1,0 +1,3 @@
+@block popups
+purpose terminal popups in kitty: dashboard, Wi-Fi, Bluetooth
+kind    group

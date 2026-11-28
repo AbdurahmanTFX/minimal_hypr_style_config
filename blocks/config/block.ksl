@@ -1,0 +1,11 @@
+@block config
+purpose paths, file names, timings shared by the scripts with the native programs
+kind    shared
+thread  main
+files   MyScripts/config.h MyScripts/config.sh
+fn      read_ws_profile(int) -> int
+fn      write_ws_profile(int, int)
+fn      is_ribbon(int) -> bool
+note    the ribbon is workspace 100 (RIBBON_WS in config.h, config.sh), outside that row: checked before any base/profile formula
+note    the workspace the ribbon was entered from is kept in /tmp/hypr-ribbon-from (helpers in config.sh)
+note    three workspaces in one row (WS_COLS 3, WS_ROWS 1, WS_COUNT 3), three profiles each (PROFILE_COUNT 3), Hyprland number (base - 1) * 3 + profile, 1..9 in screen order

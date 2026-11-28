@@ -1,0 +1,13 @@
+@project hypr
+idea    Hyprland desktop config: six workspaces with nine profiles each, Cairo panels, FTXUI popups
+lang    cpp bash lua python
+build   cmake-ninja
+std     c++20
+test    doctest
+rule    scripts take paths, names, timings from MyScripts/config.sh; native programs from MyScripts/config.h
+rule    under hyprland.lua only hyprctl dispatch 'hl.dsp.X(...)' or hyprctl eval work: plain dispatch, keyword do not
+rule    never pass guessed arguments to hl.dsp calls: they are not validated, a bad dpms one turned the screen off
+rule    windows on special workspaces have no workspace.id in hyprctl JSON (0.57): filter them by name, panels by class
+rule    a panel stays alive hidden: after make -C MyScripts install stop it (pkill -x, names cut to 15 characters)
+rule    hotkeys of every TUI or panel work in the Russian layout too; typed text is never mapped
+rule    tests never touch the real screen, audio, notes or panels: a fake HOME, hyprctl/pactl/wpctl stubbed in PATH

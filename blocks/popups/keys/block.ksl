@@ -1,0 +1,6 @@
+@block popups.keys
+purpose maps the hotkeys of the TUIs typed in the Russian layout to Latin keys
+kind    shared
+thread  main
+files   MyScripts/layout_keys.hpp
+fn      latin_key(ftxui::Event) -> ftxui::Event

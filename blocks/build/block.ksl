@@ -1,0 +1,9 @@
+@block build
+purpose builds the six native programs, installs them into ~/.config/hypr, checks the config
+kind    leaf
+thread  any
+files   MyScripts/Makefile MyScripts/CMakeLists.txt MyScripts/overview/Makefile CMakeLists.txt tests/karkas/run.sh tests/karkas/lib.sh tests/karkas/HOWTO.md
+inv     make install copies dashboard, bt-popup, wifi-popup, ws-overview, profile-overview, hidden-apps-view
+inv     a missing wlr-layer-shell protocol stops the build with a message naming the package
+inv     a test runs in a sandbox: private /tmp, HOME inside it, external commands stubbed
+note    popups: CMake with FTXUI fetched at v7.0.3; panels: make with Cairo, wayland-scanner protocols in overview/gen

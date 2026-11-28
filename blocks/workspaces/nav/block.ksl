@@ -1,0 +1,27 @@
+@block workspaces.nav
+purpose moves focus or the active window across the three workspaces, the ribbon below them, the ribbon columns
+kind    leaf
+thread  any
+files   MyScripts/ws-navigate.sh
+fn      left()
+fn      right()
+fn      up()
+fn      down()
+fn      move_left()
+fn      move_right()
+fn      move_up()
+fn      move_down()
+fn      goto(int)
+fn      win_left()
+fn      win_right()
+fn      win_up()
+fn      win_down()
+use     config
+inv     going to another workspace restores the profile last used there
+inv     down from a top workspace goes to the ribbon, remembers that workspace; up from the ribbon returns to it, else to workspace 1 with its saved profile
+inv     on the ribbon left, right scroll one column instead of changing the workspace
+inv     win_left, win_right, win_up, win_down move the window in the tiling on a top workspace, consume or expel it into the next column, swap it inside its column on the ribbon
+inv     the Hyprland workspace number is (base - 1) * 3 + profile, the ribbon is workspace 100
+inv     a move between desks slides horizontally, a move to or from the ribbon slides vertically, the style returns to fade after the move
+hist    T-0003 ws-navigate.sh still had the old 3x2 grid dispatch; ribbon workspace 100 and the win_* actions were missing. -> Rewro...
+hist    T-0007 Desk-to-desk and ribbon transitions needed a slide/slidevert style for the animation, and the header numbering was st...

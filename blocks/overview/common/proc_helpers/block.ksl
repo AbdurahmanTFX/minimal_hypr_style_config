@@ -1,0 +1,8 @@
+@block overview.common.proc_helpers
+purpose asks Hyprland for the active workspace or monitor size, spawns detached commands
+kind    shared
+thread  main
+files   MyScripts/overview/common/proc_helpers.hpp
+fn      active_workspace_id() -> int
+fn      active_monitor_size(int, int)
+fn      spawn_detached(char*)

@@ -1,0 +1,21 @@
+@block popups.dashboard
+purpose FTXUI dashboard with tabs SYS, AUDIO, NOTIF, WIN, NOTES over the system tools
+kind    leaf
+thread  main
+files   MyScripts/dashboard.cpp audio-parse.py
+call    popups.keys:latin_key
+call    popups.net:idle_wifi
+call    popups.net:parse_status
+call    popups.net:wired
+call    session.notify:notif_sound
+inv     while the terminal reports lost focus the dashboard rereads nothing
+inv     regaining focus refreshes the data at once
+inv     the WIN tab lists no panel window, no window on a special workspace
+inv     the SYS network row names the link by the default route with the lowest metric
+inv     with both cable and Wi-Fi up, the network row marks Wi-Fi as the backup
+inv     the note name editor takes text as typed, without the layout mapping of hotkeys
+note    runs audio-parse.py for the per-application volumes of the AUDIO tab
+hist    T-0001 feature: 3x3 profile grid on SYS tab -> Added private member profile_n_ (set with profile_ under mu_ in UpdateWorkspa...
+hist    T-0003 T-0003: dashboard knows the ribbon workspace 100. -> Private constants kWsCount=3 and kRibbonWs=100 (comment: mirror ...
+hist    T-0005 T-0005: profile grid is one row of three. -> RenderProfileGrid now returns one hbox of kProfileCount (=3, new private...
+hist    T-0007 UpdateWorkspace used the old numbering (desk + (profile-1)*3). -> ws_id_ = ((ws_raw-1)/kProfileCount)+1 and prof = ((...

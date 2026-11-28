@@ -1,0 +1,6 @@
+@block session.lock
+purpose hyprlock screen in the dashboard palette over a blurred screenshot
+kind    leaf
+thread  any
+files   hyprlock.conf
+inv     the colours are the palette of the dashboard (fg c5c9c5, cyan 8ea4a2, red c4746e)

@@ -1,0 +1,10 @@
+@block session.notify
+purpose dunst notifications in the dashboard style with their own sound
+kind    leaf
+thread  any
+files   dunst/dunstrc MyScripts/notif-sound.sh
+fn      notif_sound()
+use     config
+inv     of several sounds in a row only the first plays
+inv     indicators, low-urgency notifications play no sound
+inv     the volume, mute set in the dashboard apply to the next sound

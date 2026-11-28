@@ -1,0 +1,8 @@
+@block overview.common.draw_helpers
+purpose Cairo drawing primitives: colours, rounded rectangles, status frames
+kind    shared
+thread  main
+files   MyScripts/overview/common/draw_helpers.hpp
+fn      set_color(cairo_t*, unsigned int, double)
+fn      rounded_rect(cairo_t*, double, double, double, double, double)
+fn      status_frame(cairo_t*, double, double, double, double, double, unsigned int, double, double, double)

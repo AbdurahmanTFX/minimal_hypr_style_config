@@ -1,0 +1,12 @@
+@block session.lid
+purpose keeps the laptop awake with the lid closed while the mode is on
+kind    leaf
+thread  any
+files   MyScripts/lid-awake.sh
+fn      on()
+fn      off()
+fn      status()
+fn      toggle()
+inv     while on, a systemd-inhibit lock on handle-lid-switch is held; off releases it
+inv     closing the terminal that turned it on keeps the mode on
+note    run by hand (lid on|off|status); the screen itself is turned off by the lid switch bind of desktop

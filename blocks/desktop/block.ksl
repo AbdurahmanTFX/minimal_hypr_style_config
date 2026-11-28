@@ -1,0 +1,42 @@
+@block desktop
+purpose Hyprland session config: autostart, input, keybinds, window rules, panel submaps
+kind    entry
+thread  main
+files   hyprland.lua
+call    workspaces.hidden:hide
+call    workspaces.hidden:restore_last
+call    popups.launcher:toggle_dashboard
+call    workspaces.nav:left
+call    workspaces.nav:right
+call    workspaces.nav:up
+call    workspaces.nav:down
+call    workspaces.nav:move_left
+call    workspaces.nav:move_right
+call    workspaces.nav:move_up
+call    workspaces.nav:move_down
+call    workspaces.profiles:goto
+call    workspaces.profiles:altab
+call    workspaces.profiles:move_win
+call    workspaces.peek:show_desktop
+call    overview.toggles:toggle_overview
+call    overview.toggles:toggle_profile_overview
+call    overview.toggles:toggle_hidden_apps
+call    wallpaper:static
+call    wallpaper:toggle
+call    wallpaper:next
+call    wallpaper:wallpaper_pick
+call    session.touchpad:toggle_touchpad
+call    session.battery:battery_guard
+call    session.layout:layout_notify
+call    workspaces.nav:win_left
+call    workspaces.nav:win_right
+call    workspaces.nav:win_up
+call    workspaces.nav:win_down
+note    autostart also runs awww-daemon, dunst, hypridle, hyprpolkitagent, the desktop portals
+note    Super+L runs hyprlock (session.lock); the lid switch turns the screen off or on
+note    fadeLayersIn/Out stay 1.79/1.39: they also drive rofi
+hist    T-0003 T-0003: config for the ribbon workspace. -> Added hl.config scrolling block and hl.workspace_rule 100 layout scrollin...
+hist    T-0004 hl.dsp.window.resize without relative = true is an absolute size in Hyprland 0.57 (relative defaults to false), so th...
+hist    T-0005 Both loops for i = 1, 9 -> for i = 1, 3 (Ctrl+Alt+i profile goto, Super+Shift+i move-win). Comments: the navigation h...
+hist    T-0006 "Ribbon rule in hyprland.lua already carries animation = \"slidevert\" (line 315); no further edit made. -> "
+hist    T-0008 Shift+Super+right/left on the ribbon: Hyprland clamps the right edge of the column at the screen edge -> Added local ...

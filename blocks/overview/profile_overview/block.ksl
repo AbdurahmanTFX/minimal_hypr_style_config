@@ -1,0 +1,27 @@
+@block overview.profile_overview
+purpose panel with the three profiles of the active workspace as previews in one row, ACT/TAB marks
+kind    leaf
+thread  main
+files   MyScripts/overview/src/profile_overview.cpp
+call    config:read_ws_profile
+call    config:write_ws_profile
+call    overview.common.draw_helpers:rounded_rect
+call    overview.common.draw_helpers:set_color
+call    overview.common.draw_helpers:status_frame
+call    overview.common.layer_window:add_timer
+call    overview.common.layer_window:has_keyboard_focus
+call    overview.common.layer_window:init
+call    overview.common.layer_window:request_redraw
+call    overview.common.layer_window:run
+call    overview.common.layer_window:set_click_fn
+call    overview.common.layer_window:set_draw_fn
+call    overview.common.layer_window:set_key_fn
+call    overview.common.layer_window:stop
+call    overview.common.proc_helpers:active_monitor_size
+call    overview.common.proc_helpers:active_workspace_id
+call    overview.common.proc_helpers:spawn_detached
+call    overview.toggles:toggle_hidden_apps
+inv     while hidden the panel rereads nothing; it updates on keyboard focus or an explicit event
+inv     it opens with the profiles of the workspace the user is on
+inv     the ACT mark sits on the profile of the real active workspace id
+hist    T-0005 T-0005: 3 profiles in one row. -> POV_ROWS 1. Geometry (shared function): cw=(width-4*OV_GAP)/3, ch=cw*mon_h/mon_w; m...

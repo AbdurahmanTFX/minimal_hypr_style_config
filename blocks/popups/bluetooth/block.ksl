@@ -1,0 +1,8 @@
+@block popups.bluetooth
+purpose FTXUI Bluetooth manager over bluetoothctl
+kind    leaf
+thread  main
+files   MyScripts/bt-popup.cpp
+call    popups.keys:latin_key
+inv     hotkeys typed in the Russian layout act like the same keys in the us layout
+note    opened from the dashboard SYS tab (Enter on the Bluetooth row)

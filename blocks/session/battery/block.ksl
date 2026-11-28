@@ -1,0 +1,9 @@
+@block session.battery
+purpose warns once per discharge at the threshold, dims the screen once
+kind    leaf
+thread  any
+files   MyScripts/battery-guard.sh
+fn      battery_guard()
+use     config
+inv     the warning fires once per discharge at BAT_WARN_PERCENT; it rearms above BAT_REARM_PERCENT
+inv     the brightness is lowered once; later manual changes are left alone
