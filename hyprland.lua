@@ -279,6 +279,12 @@ hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = tr
 hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { locked = true })
 
+-- Экран: крышка закрыта = экран выкл, открыта = вкл (сон на крышку отключён в logind)
+hl.bind("switch:on:Lid Switch",  hl.dsp.dpms({ action = "off" }), { locked = true })
+hl.bind("switch:off:Lid Switch", hl.dsp.dpms({ action = "on" }),  { locked = true })
+-- Выключить/включить экран вручную (клавиши экран не будят)
+hl.bind(mainMod .. " + Escape", hl.dsp.dpms({ action = "toggle" }), { locked = true })
+
 -- Мышь: перетаскивание/ресайз mainMod + ЛКМ/ПКМ
 hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true })
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
