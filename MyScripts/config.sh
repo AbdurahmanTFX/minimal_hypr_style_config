@@ -6,14 +6,18 @@
 
 # ── Раскладка рабочих столов ─────────────────────────────
 WS_COLS=3           # колонок
-WS_ROWS=2           # строк
-WS_COUNT=6          # всего рабочих столов (WS_COLS * WS_ROWS)
-PROFILE_COUNT=9     # профилей на рабочий стол
+WS_ROWS=1           # строк
+WS_COUNT=3          # всего рабочих столов (WS_COLS * WS_ROWS)
+PROFILE_COUNT=3     # профилей на рабочий стол
 
 # Формула ID воркспейса:
-#   hypr_id = base_ws + (profile - 1) * WS_COUNT
-#   base_ws = ((hypr_id - 1) % WS_COUNT) + 1
-#   profile  = ((hypr_id - 1) / WS_COUNT) + 1
+#   hypr_id = (base_ws - 1) * PROFILE_COUNT + profile      (ids 1..9, по порядку на экране)
+#   base_ws = ((hypr_id - 1) / PROFILE_COUNT) + 1
+#   profile = ((hypr_id - 1) % PROFILE_COUNT) + 1
+
+# Лента: воркспейс без профилей, номер вне ряда 1..9. Сначала is_ribbon,
+# потом формулы: (100-1) / PROFILE_COUNT + 1 дало бы стол 34.
+RIBBON_WS=100
 
 # ── Пути хранения ────────────────────────────────────────
 PROFILE_STORAGE="/tmp/hypr-profiles"   # текущий профиль каждого ws
@@ -23,6 +27,7 @@ NOTES_DIR="$HOME/Documents/Notes/dashboard"
 DASHBOARD_NOTES="$HOME/.config/hypr/dashboard_notes.dat"
 OV_RELOAD_FLAG="/tmp/ws-overview-reload"
 POV_RELOAD_FLAG="/tmp/profile-overview-reload"
+RIBBON_FROM_FILE="/tmp/hypr-ribbon-from"   # с какого стола (hypr id) зашли на ленту
 
 # Скрытые окна (Win+Alt+C), список свой у каждого (base_ws, профиль).
 # Файл на пару: /tmp/hypr-hidden-apps/ws_<base>_p<prof>, строки вида
@@ -64,19 +69,42 @@ current_ws_id() {
     hyprctl activeworkspace -j 2>/dev/null | jq -r '.id // 1'
 }
 
-# base_ws (1-6) из hypr id
+# base_ws (1-3) из hypr id.
+# Вызывающие сначала проверяют is_ribbon: для RIBBON_WS формула даст стол 1.
 base_ws_of() {
-    echo $(( ($1 - 1) % WS_COUNT + 1 ))
+    echo $(( ($1 - 1) / PROFILE_COUNT + 1 ))
 }
 
-# номер профиля (1-9) из hypr id
+# номер профиля (1-3) из hypr id.
+# Вызывающие сначала проверяют is_ribbon: у ленты профиля нет.
 profile_of() {
-    echo $(( ($1 - 1) / WS_COUNT + 1 ))
+    echo $(( ($1 - 1) % PROFILE_COUNT + 1 ))
 }
 
 # hypr id из base_ws и profile
 hypr_id_of() {
-    echo $(( $1 + ($2 - 1) * WS_COUNT ))
+    echo $(( ($1 - 1) * PROFILE_COUNT + $2 ))
+}
+
+# статус 0, если id — лента (RIBBON_WS), иначе 1; без вывода
+is_ribbon() {
+    [ "$1" -eq "$RIBBON_WS" ]
+}
+
+# Запомнить, с какого воркспейса (hypr id) зашли на ленту
+save_ribbon_from() {
+    echo "$1" > "$RIBBON_FROM_FILE"
+}
+
+# hypr id, куда вернуться с ленты: запомненный (1..9), иначе стол 1 с его профилем
+ribbon_from() {
+    local v
+    v=$(cat "$RIBBON_FROM_FILE" 2>/dev/null)
+    if [[ "$v" =~ ^[0-9]+$ ]] && [ "$v" -ge 1 ] && [ "$v" -le $((WS_COUNT * PROFILE_COUNT)) ]; then
+        echo $((10#$v))
+    else
+        hypr_id_of 1 "$(saved_profile 1)"
+    fi
 }
 
 # Сохранённый профиль для base_ws (или 1 если нет)

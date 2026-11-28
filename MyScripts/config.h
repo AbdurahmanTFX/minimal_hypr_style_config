@@ -6,18 +6,26 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 
 /* ── Раскладка воркспейсов ──────────────────────────────── */
 #define WS_COLS         3
-#define WS_ROWS         2
-#define WS_COUNT        6
-#define PROFILE_COUNT   9
+#define WS_ROWS         1
+#define WS_COUNT        3
+#define PROFILE_COUNT   3
 
-/* Формулы (0-based profile индекс: 0..8) */
-#define BASE_WS(id)     (((id)-1) % WS_COUNT + 1)
-#define PROFILE_IDX(id) (((id)-1) / WS_COUNT)        /* 0-based */
-#define PROFILE_N(id)   (((id)-1) / WS_COUNT + 1)    /* 1-based */
-#define HYPR_ID(base, prof) ((base) + ((prof)-1) * WS_COUNT)
+/* Номер воркспейса по порядку на экране: (стол-1)*PROFILE_COUNT + профиль,
+ * стол 1 → 1..3, стол 2 → 4..6, стол 3 → 7..9. PROFILE_IDX 0-based (0..2). */
+#define BASE_WS(id)     ((((id)-1) / PROFILE_COUNT) + 1)
+#define PROFILE_IDX(id) (((id)-1) % PROFILE_COUNT)        /* 0-based */
+#define PROFILE_N(id)   ((((id)-1) % PROFILE_COUNT) + 1)  /* 1-based */
+#define HYPR_ID(base, prof) ((((base)-1) * PROFILE_COUNT) + (prof))
+
+/* Лента: scrolling-воркспейс без профилей и без скрытия. Номер 100 вне
+ * диапазона 1..WS_COUNT*PROFILE_COUNT, поэтому is_ribbon() проверяют ДО BASE_WS / PROFILE_N:
+ * (100-1)/PROFILE_COUNT+1 дало бы стол 34. */
+#define RIBBON_WS       100
+static inline bool is_ribbon(int id) { return id == RIBBON_WS; }
 
 /* ── Монитор: запасной размер, обычно берётся настоящий ─── */
 #define MON_W           1366

@@ -32,6 +32,8 @@ if [ -n "$1" ] && [ -n "$2" ]; then
     RETURN_POV=1
 else
     RAW_ID=$(current_ws_id)
+    # На ленте (RIBBON_WS) скрытия нет: панель не открываем, закрыть можно.
+    if is_ribbon "$RAW_ID" && [ "$(panel_state title hidden-apps-view)" != "visible" ]; then exit 0; fi
     BASE=$(base_ws_of $RAW_ID)
     PROF=$(profile_of $RAW_ID)
     RETURN_POV=0

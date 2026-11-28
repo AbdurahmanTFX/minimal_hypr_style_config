@@ -349,8 +349,15 @@ class Dashboard {
         "hyprctl activeworkspace -j 2>/dev/null | jq -r '.id // 1'");
     int ws_raw = out.empty() ? 1 : atoi(out.c_str());
     std::lock_guard<std::mutex> lk(mu_);
-    ws_id_ = ((ws_raw - 1) % 6) + 1;
-    int prof = ((ws_raw - 1) / 6) + 1;
+    // Лента (воркспейс kRibbonWs) без профилей: формулу стола к ней не применяем.
+    if (ws_raw == kRibbonWs) {
+      on_ribbon_ = true;
+      profile_ = "";
+      return;
+    }
+    on_ribbon_ = false;
+    ws_id_ = ((ws_raw - 1) / kProfileCount) + 1;
+    int prof = ((ws_raw - 1) % kProfileCount) + 1;
     profile_ = "P" + std::to_string(prof);
   }
 
@@ -1285,8 +1292,11 @@ class Dashboard {
       tabs.push_back(el);
       if (i < kTabCount - 1) tabs.push_back(text("│") | dim);
     }
-    std::string info = " " + time_str_ + "  ws_" + std::to_string(ws_id_) +
-                        "·" + profile_ + " ";
+    std::string info =
+        on_ribbon_
+            ? " " + time_str_ + "  scroll "
+            : " " + time_str_ + "  ws_" + std::to_string(ws_id_) + "·" +
+                  profile_ + " ";
     return hbox({
         hbox(std::move(tabs)),
         filler(),
@@ -1317,8 +1327,12 @@ class Dashboard {
       }));
     }
     rows.push_back(separator());
-    rows.push_back(KV("workspace", "ws_" + std::to_string(ws_id_), Color::White));
-    rows.push_back(KV("profile", "\"" + profile_ + "\"", Color::White));
+    rows.push_back(KV("workspace",
+                      on_ribbon_ ? "scroll" : "ws_" + std::to_string(ws_id_),
+                      Color::White));
+    rows.push_back(KV("profile",
+                      on_ribbon_ ? "-" : "\"" + profile_ + "\"",
+                      Color::White));
     rows.push_back(KV("layout", layout_, Color::White));
 
     rows.push_back(filler());
@@ -1436,7 +1450,8 @@ class Dashboard {
         bool sel = (i == win_sel_);
         rows.push_back(hbox({
             text(sel ? "▶ " : "  ") | (sel ? color(Color::Cyan) | bold : nothing),
-            text("ws" + std::to_string(w.ws)) | size(WIDTH, EQUAL, 6) | color(Color::Cyan),
+            text(w.ws == kRibbonWs ? std::string("scroll")
+                             : "ws" + std::to_string(w.ws)) | size(WIDTH, EQUAL, 6) | color(Color::Cyan),
             text(" › ") | dim,
             text(w.title) | flex | (sel ? color(Color::Cyan) | bold : color(Color::White)),
             text("[" + w.cls + "]") | dim,
@@ -1576,7 +1591,12 @@ class Dashboard {
   std::vector<WinItem> wins_;
   std::vector<BgProc> bg_procs_;
 
+  // Зеркало констант config.h (dashboard.cpp его не включает).
+  static constexpr int kProfileCount = 3;  // как PROFILE_COUNT в config.h
+  static constexpr int kRibbonWs = 100;  // как RIBBON_WS в config.h
+
   int ws_id_ = 1;
+  bool on_ribbon_ = false;  // активный воркспейс — лента (scroll)
   std::string profile_ = "P1";
 
   std::vector<NoteFile> note_files_;

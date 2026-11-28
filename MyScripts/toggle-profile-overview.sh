@@ -15,6 +15,8 @@ BASE=$(base_ws_of $CUR_WS)
 PROF=$(profile_of $CUR_WS)
 
 visible=$(panel_state title profile-overview)
+# На ленте (RIBBON_WS) профилей нет: панель не открываем, закрыть можно.
+if is_ribbon "$CUR_WS" && [ "$visible" != "visible" ]; then exit 0; fi
 
 # Открываем только если нет другой панели; закрывать всегда можно
 if [ "$visible" != "visible" ] && other_panel_open "profile-overview"; then

@@ -22,6 +22,11 @@
 #include <algorithm>
 #include <cmath>
 
+// Файл, куда лента запоминает, с какого стола на неё пришли.
+#ifndef RIBBON_FROM_FILE
+#define RIBBON_FROM_FILE "/tmp/hypr-ribbon-from"   // тот же путь, что RIBBON_FROM_FILE в config.sh
+#endif
+
 static volatile sig_atomic_t g_stop_requested = 0;
 
 static int g_lock_fd = -1;
@@ -199,8 +204,18 @@ struct OvState {
 
     int count = 0;
 
+    // Окна ленты (воркспейс RIBBON_WS) лежат отдельно: через формулу
+    // BASE_WS они попали бы на стол 1.
+    WinInfo ribbon_wins[48];
+    int ribbon_count = 0;
+
     int cur_base_ws = 1;
     int cur_profile = 1;
+
+    // Активный воркспейс — лента; тогда cur_base_ws/cur_profile не трогаем.
+    bool cur_is_ribbon = false;
+    // Настоящий id активного воркспейса (для запоминания «откуда пришли»).
+    int cur_raw = 0;
 
     int ws_profiles[WS_COUNT + 1] = {};
     int altab[WS_COUNT + 1] = {};
@@ -223,11 +238,19 @@ static void load_state()
         active_workspace_id();
 
     if (raw > 0) {
-        st.cur_base_ws =
-            BASE_WS(raw);
+        st.cur_raw = raw;
 
-        st.cur_profile =
-            PROFILE_N(raw);
+        // Ленту сначала проверяем, а не пропускаем через формулу:
+        // (100-1)%3+1 дало бы стол 1.
+        st.cur_is_ribbon = is_ribbon(raw);
+
+        if (!st.cur_is_ribbon) {
+            st.cur_base_ws =
+                BASE_WS(raw);
+
+            st.cur_profile =
+                PROFILE_N(raw);
+        }
     }
 
     for (int i = 1;
@@ -339,6 +362,7 @@ static void load_state()
 
 
     st.count = 0;
+    st.ribbon_count = 0;
 
     FILE *fp =
         popen(
@@ -390,17 +414,29 @@ static void load_state()
             return;
         }
 
-        const int bws =
-            BASE_WS(cur.ws);
+        WinInfo *w = nullptr;
 
-        if (bws < 1 ||
-            bws > WS_COUNT) {
+        if (cur.ws == RIBBON_WS) {
 
-            return;
+            // Лента: отдельный список, без формулы стола.
+            if (st.ribbon_count >= 48)
+                return;
+
+            w = &st.ribbon_wins[st.ribbon_count++];
         }
+        else {
 
-        WinInfo *w =
-            &st.wins[st.count++];
+            const int bws =
+                BASE_WS(cur.ws);
+
+            if (bws < 1 ||
+                bws > WS_COUNT) {
+
+                return;
+            }
+
+            w = &st.wins[st.count++];
+        }
 
         memset(
             w,
@@ -596,14 +632,17 @@ static void reload_and_redraw()
 {
     load_state();
 
+    // Индекс WS_COUNT — лента.
     sel_ws =
-        st.cur_base_ws - 1;
+        st.cur_is_ribbon
+            ? WS_COUNT
+            : st.cur_base_ws - 1;
 
     if (sel_ws < 0)
         sel_ws = 0;
 
-    if (sel_ws >= WS_COUNT)
-        sel_ws = WS_COUNT - 1;
+    if (sel_ws > WS_COUNT)
+        sel_ws = WS_COUNT;
 
     win->request_redraw();
 }
@@ -611,20 +650,44 @@ static void reload_and_redraw()
 
 static void goto_selected()
 {
-    const int bws =
-        sel_ws + 1;
+    int hypr_id = 0;
 
-    int prof =
-        st.ws_profiles[bws];
+    if (sel_ws >= WS_COUNT) {
 
-    if (prof < 1 ||
-        prof > PROFILE_COUNT) {
+        // Лента: со стола запоминаем настоящий id (стол + профиль), чтобы
+        // потом вернуться туда же. Если уже на ленте, файл не трогаем.
+        if (!st.cur_is_ribbon &&
+            st.cur_raw >= 1 &&
+            st.cur_raw <= WS_COUNT * PROFILE_COUNT) {
 
-        prof = 1;
+            FILE *rf =
+                fopen(RIBBON_FROM_FILE, "w");
+
+            if (rf) {
+                fprintf(rf, "%d\n", st.cur_raw);
+                fclose(rf);
+            }
+        }
+
+        hypr_id = RIBBON_WS;
     }
+    else {
 
-    const int hypr_id =
-        HYPR_ID(bws, prof);
+        const int bws =
+            sel_ws + 1;
+
+        int prof =
+            st.ws_profiles[bws];
+
+        if (prof < 1 ||
+            prof > PROFILE_COUNT) {
+
+            prof = 1;
+        }
+
+        hypr_id =
+            HYPR_ID(bws, prof);
+    }
 
     reset_submap();
 
@@ -652,6 +715,49 @@ static void goto_selected()
 
 // ─────────────────────────── draw ────────────────────────────────
 
+// Раскладка панели: два ряда (верхние столы и лента), каждый ряд —
+// ch + OV_LABEL_H, отступы OV_GAP. cw/ch — размер ячейки верхнего стола,
+// ox/oy — левый верхний угол блока (центрируется в окне).
+static void ov_geometry(
+    int width,
+    int height,
+    int &cw,
+    int &ch,
+    int &ox,
+    int &oy)
+{
+    cw =
+        (width -
+         OV_GAP * (WS_COLS + 1))
+        / WS_COLS;
+
+    ch =
+        cw * mon_h / mon_w;
+
+    const int need =
+        2 * (ch + OV_LABEL_H) +
+        3 * OV_GAP;
+
+    if (need > height) {
+        ch =
+            (height -
+             3 * OV_GAP -
+             2 * OV_LABEL_H) / 2;
+
+        cw = ch * mon_w / mon_h;
+    }
+
+    ox =
+        (width -
+         (cw * WS_COLS +
+          OV_GAP * (WS_COLS + 1))) / 2;
+
+    oy =
+        (height -
+         (2 * (ch + OV_LABEL_H) +
+          3 * OV_GAP)) / 2;
+}
+
 static void draw_func(
     cairo_t *cr,
     int width,
@@ -670,72 +776,105 @@ static void draw_func(
         CAIRO_FONT_SLANT_NORMAL,
         CAIRO_FONT_WEIGHT_NORMAL);
 
-    int cw =
-        (width -
-         OV_GAP * (WS_COLS + 1))
-        / WS_COLS;
+    // tcw/tch — ячейка верхнего стола; лента шире (см. ниже).
+    int tcw = 0;
+    int tch = 0;
+    int ox = 0;
+    int oy = 0;
 
-    int ch =
-        cw * mon_h / mon_w;
-
-    int mh =
-        (height -
-         OV_GAP * (WS_ROWS + 1) -
-         OV_LABEL_H * WS_ROWS)
-        / WS_ROWS;
-
-    if (ch > mh) {
-        ch = mh;
-        cw = ch * mon_w / mon_h;
-    }
-
-    const int ox =
-        (width -
-         (cw * WS_COLS +
-          OV_GAP * (WS_COLS + 1))) / 2;
-
-    const int oy =
-        (height -
-         ((ch + OV_LABEL_H) * WS_ROWS +
-          OV_GAP * (WS_ROWS + 1))) / 2;
+    ov_geometry(
+        width,
+        height,
+        tcw,
+        tch,
+        ox,
+        oy);
 
     const double sx =
-        static_cast<double>(cw) / mon_w;
+        static_cast<double>(tcw) / mon_w;
 
     const double sy =
-        static_cast<double>(ch) / mon_h;
+        static_cast<double>(tch) / mon_h;
 
     for (int ws = 0;
-         ws < WS_COUNT;
+         ws <= WS_COUNT;
          ++ws) {
 
+        // ws == WS_COUNT — лента: широкая ячейка под тремя столами.
+        const bool rib =
+            (ws == WS_COUNT);
+
         const int bws =
-            ws + 1;
+            rib ? 0 : ws + 1;
 
-        const int col =
-            ws % WS_COLS;
+        const int cw =
+            rib
+                ? WS_COLS * tcw + (WS_COLS - 1) * OV_GAP
+                : tcw;
 
-        const int row =
-            ws / WS_COLS;
+        const int ch =
+            tch;
 
         const int cx =
             ox +
             OV_GAP +
-            col * (cw + OV_GAP);
+            (rib ? 0 : ws * (tcw + OV_GAP));
 
         const int cy =
             oy +
             OV_GAP +
-            row * (ch + OV_LABEL_H + OV_GAP);
+            (rib ? tch + OV_LABEL_H + OV_GAP : 0);
 
         const bool is_sel =
             ws == sel_ws;
 
         const bool is_cur =
-            bws == st.cur_base_ws;
+            rib
+                ? st.cur_is_ribbon
+                : (!st.cur_is_ribbon &&
+                   bws == st.cur_base_ws);
 
         const int prof =
-            st.ws_profiles[bws];
+            rib ? 0 : st.ws_profiles[bws];
+
+        // Окна ленты: лента шире экрана, поэтому масштаб один на обе оси,
+        // а x отсчитывается от самого левого окна.
+        double x0 = 0;
+        double bsx = sx;
+        double bsy = sy;
+
+        if (rib && st.ribbon_count > 0) {
+
+            int min_left = st.ribbon_wins[0].x;
+            int max_right =
+                st.ribbon_wins[0].x + st.ribbon_wins[0].w;
+
+            for (int i = 1;
+                 i < st.ribbon_count;
+                 ++i) {
+
+                const WinInfo &rw =
+                    st.ribbon_wins[i];
+
+                min_left =
+                    std::min(min_left, rw.x);
+
+                max_right =
+                    std::max(max_right, rw.x + rw.w);
+            }
+
+            const int span =
+                std::max(mon_w, max_right - min_left);
+
+            const double s =
+                std::min(
+                    static_cast<double>(cw) / span,
+                    static_cast<double>(ch) / mon_h);
+
+            x0 = min_left;
+            bsx = s;
+            bsy = s;
+        }
 
         const unsigned int pcol =
             PROFILE_COLORS[
@@ -773,7 +912,7 @@ static void draw_func(
 
         cairo_clip(cr);
 
-        if (st.thumbs[bws]) {
+        if (!rib && st.thumbs[bws]) {
 
             const int tw =
                 cairo_image_surface_get_width(
@@ -807,30 +946,38 @@ static void draw_func(
         }
         else {
 
+            const int n_src =
+                rib ? st.ribbon_count : st.count;
+
             for (int i = 0;
-                 i < st.count;
+                 i < n_src;
                  ++i) {
 
                 WinInfo *w =
-                    &st.wins[i];
+                    rib
+                        ? &st.ribbon_wins[i]
+                        : &st.wins[i];
 
-                if (BASE_WS(w->hypr_ws) != bws)
-                    continue;
+                if (!rib) {
 
-                if (PROFILE_N(w->hypr_ws) != prof)
-                    continue;
+                    if (BASE_WS(w->hypr_ws) != bws)
+                        continue;
+
+                    if (PROFILE_N(w->hypr_ws) != prof)
+                        continue;
+                }
 
                 const double wx =
-                    cx + w->x * sx;
+                    cx + (w->x - x0) * bsx;
 
                 const double wy =
-                    cy + w->y * sy;
+                    cy + w->y * bsy;
 
                 const double ww =
-                    w->w * sx;
+                    w->w * bsx;
 
                 const double wh =
-                    w->h * sy;
+                    w->h * bsy;
 
                 if (ww < 2 ||
                     wh < 2) {
@@ -1039,11 +1186,14 @@ static void draw_func(
 
         char wslbl[16];
 
-        snprintf(
-            wslbl,
-            sizeof(wslbl),
-            "ws_%d",
-            bws);
+        if (rib)
+            snprintf(wslbl, sizeof(wslbl), "scroll");
+        else
+            snprintf(
+                wslbl,
+                sizeof(wslbl),
+                "ws_%d",
+                bws);
 
         cairo_move_to(
             cr,
@@ -1067,11 +1217,15 @@ static void draw_func(
 
         char plbl[8];
 
-        snprintf(
-            plbl,
-            sizeof(plbl),
-            "P%d",
-            prof);
+        // У ленты профилей нет: подпись пустая.
+        if (rib)
+            plbl[0] = 0;
+        else
+            snprintf(
+                plbl,
+                sizeof(plbl),
+                "P%d",
+                prof);
 
         cairo_text_extents_t pe;
 
@@ -1127,7 +1281,7 @@ static void draw_func(
     cairo_show_text(
         cr,
         "hjkl / ←↑↓→ : nav    "
-        "1-6 : прямой переход    "
+        "1-4 : прямой переход    "
         "Enter : перейти    "
         "q/Esc : закрыть");
 }
@@ -1142,17 +1296,16 @@ static void on_key(
         return;
     }
 
-    const int col =
-        sel_ws % WS_COLS;
-
-    const int row =
-        sel_ws / WS_COLS;
+    // sel_ws 0..WS_COUNT-1 — столы, WS_COUNT — лента.
+    // С какого верхнего стола спустились на ленту.
+    static int last_top_sel = -1;
 
     switch (sym) {
 
+        // Влево/вправо — только по верхнему ряду, на ленте не работают.
         case XKB_KEY_h:
         case XKB_KEY_Left:
-            if (col > 0) {
+            if (sel_ws > 0 && sel_ws < WS_COUNT) {
                 --sel_ws;
                 win->request_redraw();
             }
@@ -1160,7 +1313,7 @@ static void on_key(
 
         case XKB_KEY_l:
         case XKB_KEY_Right:
-            if (col < WS_COLS - 1) {
+            if (sel_ws < WS_COUNT - 1) {
                 ++sel_ws;
                 win->request_redraw();
             }
@@ -1168,30 +1321,43 @@ static void on_key(
 
         case XKB_KEY_k:
         case XKB_KEY_Up:
-            if (row > 0) {
-                sel_ws -= WS_COLS;
+            if (sel_ws == WS_COUNT) {
+
+                int back = last_top_sel;
+
+                if (back < 0 || back >= WS_COUNT) {
+                    back =
+                        st.cur_is_ribbon
+                            ? 0
+                            : st.cur_base_ws - 1;
+                }
+
+                if (back < 0 || back >= WS_COUNT)
+                    back = 0;
+
+                sel_ws = back;
                 win->request_redraw();
             }
             break;
 
         case XKB_KEY_j:
         case XKB_KEY_Down:
-            if (row < WS_ROWS - 1) {
-                sel_ws += WS_COLS;
+            if (sel_ws < WS_COUNT) {
+                last_top_sel = sel_ws;
+                sel_ws = WS_COUNT;
                 win->request_redraw();
             }
             break;
 
+        // 1..3 — столы, 4 — лента.
         case XKB_KEY_1:
         case XKB_KEY_2:
         case XKB_KEY_3:
-        case XKB_KEY_4:
-        case XKB_KEY_5:
-        case XKB_KEY_6: {
+        case XKB_KEY_4: {
             const int n =
                 sym - XKB_KEY_1;
 
-            if (n < WS_COUNT) {
+            if (n <= WS_COUNT) {
                 sel_ws = n;
                 win->request_redraw();
             }
@@ -1224,57 +1390,44 @@ static void on_click(
     int width,
     int height)
 {
-    int cw =
-        (width -
-         OV_GAP * (WS_COLS + 1))
-        / WS_COLS;
+    int cw = 0;
+    int ch = 0;
+    int ox = 0;
+    int oy = 0;
 
-    int ch =
-        cw * mon_h / mon_w;
+    ov_geometry(
+        width,
+        height,
+        cw,
+        ch,
+        ox,
+        oy);
 
-    int mh =
-        (height -
-         OV_GAP * (WS_ROWS + 1) -
-         OV_LABEL_H * WS_ROWS)
-        / WS_ROWS;
-
-    if (ch > mh) {
-        ch = mh;
-        cw = ch * mon_w / mon_h;
-    }
-
-    const int ox =
-        (width -
-         (cw * WS_COLS +
-          OV_GAP * (WS_COLS + 1))) / 2;
-
-    const int oy =
-        (height -
-         ((ch + OV_LABEL_H) * WS_ROWS +
-          OV_GAP * (WS_ROWS + 1))) / 2;
-
+    // ws == WS_COUNT — широкая ячейка ленты под верхним рядом.
     for (int ws = 0;
-         ws < WS_COUNT;
+         ws <= WS_COUNT;
          ++ws) {
 
-        const int c =
-            ws % WS_COLS;
+        const bool rib =
+            (ws == WS_COUNT);
 
-        const int r =
-            ws / WS_COLS;
+        const int cwid =
+            rib
+                ? WS_COLS * cw + (WS_COLS - 1) * OV_GAP
+                : cw;
 
         const int cx =
             ox +
             OV_GAP +
-            c * (cw + OV_GAP);
+            (rib ? 0 : ws * (cw + OV_GAP));
 
         const int cy =
             oy +
             OV_GAP +
-            r * (ch + OV_LABEL_H + OV_GAP);
+            (rib ? ch + OV_LABEL_H + OV_GAP : 0);
 
         if (x >= cx &&
-            x <= cx + cw &&
+            x <= cx + cwid &&
             y >= cy &&
             y <= cy + ch) {
 
@@ -1460,8 +1613,8 @@ int main()
             if (sel_ws < 0)
                 sel_ws = 0;
 
-            if (sel_ws >= WS_COUNT)
-                sel_ws = WS_COUNT - 1;
+            if (sel_ws > WS_COUNT)
+                sel_ws = WS_COUNT;
 
             win->request_redraw();
         });

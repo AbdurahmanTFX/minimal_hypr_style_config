@@ -32,6 +32,9 @@ is_panel() {
 }
 
 RAW_ID=$(current_ws_id)
+# На ленте (RIBBON_WS) скрытия нет: hide и restore-last молча ничего не делают.
+# restore-addr с явными base/prof (из hidden-apps-view) работает как раньше.
+if is_ribbon "$RAW_ID" && [ "$1" != "restore-addr" -o -z "$3" ]; then exit 0; fi
 BASE=$(base_ws_of $RAW_ID)
 PROF=$(profile_of $RAW_ID)
 

@@ -155,9 +155,10 @@ hl.config({
     },
 })
 
--- Свайп тремя пальцами. Встроенное действие "workspace" идёт по номерам: со стола 6
--- попадало на id 7 (стол 1, профиль 2), а файлы профилей не обновлялись. Поэтому
--- идём через ws-navigate.sh, как и с клавиатуры.
+-- Свайп тремя пальцами. Встроенное действие "workspace" идёт по номерам и ломает
+-- нумерацию столов и профилей (файлы профилей не обновляются). Поэтому идём через
+-- ws-navigate.sh, как и с клавиатуры; на воркспейсе 100 (лента) он же прокручивает
+-- колонки ленты.
 hl.gesture({
     fingers   = 3,
     direction = "left",
@@ -213,11 +214,13 @@ hl.bind("ALT + " .. mainMod .. " + J", hl.dsp.focus({ direction = "down" }))
 hl.bind("ALT + " .. mainMod .. " + K", hl.dsp.focus({ direction = "up" }))
 hl.bind("ALT + " .. mainMod .. " + L", hl.dsp.focus({ direction = "right" }))
 
--- Перемещение окна в тайлинге
-hl.bind("CTRL + " .. mainMod .. " + H", hl.dsp.window.move({ direction = "left" }))
-hl.bind("CTRL + " .. mainMod .. " + J", hl.dsp.window.move({ direction = "down" }))
-hl.bind("CTRL + " .. mainMod .. " + K", hl.dsp.window.move({ direction = "up" }))
-hl.bind("CTRL + " .. mainMod .. " + L", hl.dsp.window.move({ direction = "right" }))
+-- Перемещение окна в тайлинге (через ws-navigate.sh). На столах окно двигается
+-- в тайлинге, как раньше; на ленте H/L ставят окно в соседнюю колонку или вынимают
+-- его оттуда (consume_or_expel), J/K меняют окна местами внутри колонки.
+hl.bind("CTRL + " .. mainMod .. " + H", hl.dsp.exec_cmd(navigate .. " win-left"))
+hl.bind("CTRL + " .. mainMod .. " + J", hl.dsp.exec_cmd(navigate .. " win-down"))
+hl.bind("CTRL + " .. mainMod .. " + K", hl.dsp.exec_cmd(navigate .. " win-up"))
+hl.bind("CTRL + " .. mainMod .. " + L", hl.dsp.exec_cmd(navigate .. " win-right"))
 
 -- Изменение размера активного окна (relative = true: на 50 px, без него Hyprland ставит абсолютный размер)
 hl.bind("SHIFT + " .. mainMod .. " + right", hl.dsp.window.resize({ x =  50, y =   0, relative = true }))
@@ -225,7 +228,8 @@ hl.bind("SHIFT + " .. mainMod .. " + left",  hl.dsp.window.resize({ x = -50, y =
 hl.bind("SHIFT + " .. mainMod .. " + up",    hl.dsp.window.resize({ x =   0, y = -50, relative = true }))
 hl.bind("SHIFT + " .. mainMod .. " + down",  hl.dsp.window.resize({ x =   0, y =  50, relative = true }))
 
--- Навигация по воркспейсам (9-профильная система, см. ws-navigate.sh)
+-- Навигация по воркспейсам (3-профильная система, см. ws-navigate.sh):
+-- три стола в ряд и лента под ними (Ctrl+Alt+J вниз на ленту, Ctrl+Alt+K назад)
 hl.bind(mainMod .. " + SHIFT + H", hl.dsp.exec_cmd(navigate .. " move-left"))
 hl.bind(mainMod .. " + SHIFT + L", hl.dsp.exec_cmd(navigate .. " move-right"))
 hl.bind(mainMod .. " + SHIFT + K", hl.dsp.exec_cmd(navigate .. " move-up"))
@@ -236,16 +240,16 @@ hl.bind("CTRL + ALT + L", hl.dsp.exec_cmd(navigate .. " right"))
 hl.bind("CTRL + ALT + K", hl.dsp.exec_cmd(navigate .. " up"))
 hl.bind("CTRL + ALT + J", hl.dsp.exec_cmd(navigate .. " down"))
 
--- Профили (Ctrl+Alt+1-9)
-for i = 1, 9 do
+-- Профили (Ctrl+Alt+1-3)
+for i = 1, 3 do
     hl.bind("CTRL + ALT + " .. i, hl.dsp.exec_cmd(profile .. " goto " .. i))
 end
 
 -- Alt+Tab: P1 ↔ alt-tab партнёр
 hl.bind("ALT + Tab", hl.dsp.exec_cmd(profile .. " altab"))
 
--- Win+Shift+1-9: переместить окно в профиль N
-for i = 1, 9 do
+-- Win+Shift+1-3: переместить окно в профиль N
+for i = 1, 3 do
     hl.bind(mainMod .. " + SHIFT + " .. i, hl.dsp.exec_cmd(profile .. " move-win " .. i))
 end
 
@@ -296,6 +300,19 @@ hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 -- Smart gaps — окно занимает весь экран когда оно одно
 hl.workspace_rule({ workspace = "w[tv1]", gaps_out = 0, gaps_in = 0 })
 hl.workspace_rule({ workspace = "f[1]",   gaps_out = 0, gaps_in = 0 })
+
+-- Лента — воркспейс 100 (RIBBON_WS в MyScripts/config.sh): окна колонками,
+-- прокрутка вправо, как в niri
+hl.config({
+    scrolling = {
+        column_width             = 0.5,   -- полэкрана, видно два окна
+        fullscreen_on_one_column = false, -- одно окно тоже в полэкрана, как в niri
+        wrap_focus               = false, -- с последней колонки не прыгать на первую
+        wrap_swapcol             = false,
+    },
+})
+-- лента въезжает снизу и уезжает вниз (slidevert); остальные переходы — затухание (fade)
+hl.workspace_rule({ workspace = "100", layout = "scrolling", animation = "slidevert" })
 
 hl.window_rule({
     name  = "no-gaps-wtv1",

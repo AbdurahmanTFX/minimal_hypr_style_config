@@ -1,10 +1,10 @@
 #!/bin/bash
-# profile-switch.sh — управление 9 профилями на рабочем столе
+# profile-switch.sh — управление 3 профилями на рабочем столе
 # Использование:
-#   profile-switch.sh goto <1-9>        — перейти к профилю N
+#   profile-switch.sh goto <1-3>        — перейти к профилю N
 #   profile-switch.sh altab             — переключить profile1 ↔ alt-tab партнёр
-#   profile-switch.sh set-altab <1-9>   — установить alt-tab партнёра (без перехода)
-#   profile-switch.sh move-win <1-9>    — переместить окно в профиль N текущего ws
+#   profile-switch.sh set-altab <1-3>   — установить alt-tab партнёра (без перехода)
+#   profile-switch.sh move-win <1-3>    — переместить окно в профиль N текущего ws
 
 source ~/.config/hypr/MyScripts/config.sh
 init_storage
@@ -15,6 +15,8 @@ _dispatch() {
 }
 
 RAW_ID=$(current_ws_id)
+# На ленте (RIBBON_WS) профилей нет: все команды молча ничего не делают.
+if is_ribbon "$RAW_ID"; then exit 0; fi
 BASE=$(base_ws_of $RAW_ID)
 CURRENT_PROF=$(profile_of $RAW_ID)
 
@@ -106,7 +108,7 @@ case "$1" in
         ;;
 
     *)
-        echo "usage: profile-switch.sh goto|altab|set-altab|move-win [1-9]" >&2
+        echo "usage: profile-switch.sh goto|altab|set-altab|move-win [1-3]" >&2
         exit 1
         ;;
 esac

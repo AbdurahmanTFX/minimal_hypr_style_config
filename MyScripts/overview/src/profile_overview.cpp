@@ -22,7 +22,7 @@
 #include <cerrno>
 
 #define POV_COLS    3
-#define POV_ROWS    3
+#define POV_ROWS    1
 #define POV_HDR_H   30
 #define POV_HINT_H  22
 
@@ -1371,7 +1371,7 @@ static void draw_func(
 
     cairo_show_text(
         cr,
-        "hjkl/1-9 : навигация    "
+        "hl/1-3 : навигация    "
         "Enter/a : перейти    "
         "t : set TAB    "
         "s : скрытые окна    "
@@ -1392,7 +1392,7 @@ static void on_key(xkb_keysym_t sym)
 
         case XKB_KEY_h:
         case XKB_KEY_Left:
-            if ((sel - 1) % 3 > 0) {
+            if ((sel - 1) % POV_COLS > 0) {
                 --sel;
                 win->request_redraw();
             }
@@ -1400,7 +1400,8 @@ static void on_key(xkb_keysym_t sym)
 
         case XKB_KEY_l:
         case XKB_KEY_Right:
-            if ((sel - 1) % 3 < 2) {
+            if ((sel - 1) % POV_COLS < POV_COLS - 1 &&
+                sel < PROFILE_COUNT) {
                 ++sel;
                 win->request_redraw();
             }
@@ -1408,16 +1409,17 @@ static void on_key(xkb_keysym_t sym)
 
         case XKB_KEY_k:
         case XKB_KEY_Up:
-            if (sel > 3) {
-                sel -= 3;
+            // Профили в одной строке: вверх/вниз выхода из неё нет.
+            if (sel - POV_COLS >= 1) {
+                sel -= POV_COLS;
                 win->request_redraw();
             }
             break;
 
         case XKB_KEY_j:
         case XKB_KEY_Down:
-            if (sel <= 6) {
-                sel += 3;
+            if (sel + POV_COLS <= PROFILE_COUNT) {
+                sel += POV_COLS;
                 win->request_redraw();
             }
             break;
@@ -1425,12 +1427,6 @@ static void on_key(xkb_keysym_t sym)
         case XKB_KEY_1:
         case XKB_KEY_2:
         case XKB_KEY_3:
-        case XKB_KEY_4:
-        case XKB_KEY_5:
-        case XKB_KEY_6:
-        case XKB_KEY_7:
-        case XKB_KEY_8:
-        case XKB_KEY_9:
             sel =
                 sym - XKB_KEY_0;
 
