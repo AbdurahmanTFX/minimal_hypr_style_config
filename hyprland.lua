@@ -219,11 +219,11 @@ hl.bind("CTRL + " .. mainMod .. " + J", hl.dsp.window.move({ direction = "down" 
 hl.bind("CTRL + " .. mainMod .. " + K", hl.dsp.window.move({ direction = "up" }))
 hl.bind("CTRL + " .. mainMod .. " + L", hl.dsp.window.move({ direction = "right" }))
 
--- Изменение размера активного окна
-hl.bind("SHIFT + " .. mainMod .. " + right", hl.dsp.window.resize({ x =  50, y =   0 }))
-hl.bind("SHIFT + " .. mainMod .. " + left",  hl.dsp.window.resize({ x = -50, y =   0 }))
-hl.bind("SHIFT + " .. mainMod .. " + up",    hl.dsp.window.resize({ x =   0, y = -50 }))
-hl.bind("SHIFT + " .. mainMod .. " + down",  hl.dsp.window.resize({ x =   0, y =  50 }))
+-- Изменение размера активного окна (relative = true: на 50 px, без него Hyprland ставит абсолютный размер)
+hl.bind("SHIFT + " .. mainMod .. " + right", hl.dsp.window.resize({ x =  50, y =   0, relative = true }))
+hl.bind("SHIFT + " .. mainMod .. " + left",  hl.dsp.window.resize({ x = -50, y =   0, relative = true }))
+hl.bind("SHIFT + " .. mainMod .. " + up",    hl.dsp.window.resize({ x =   0, y = -50, relative = true }))
+hl.bind("SHIFT + " .. mainMod .. " + down",  hl.dsp.window.resize({ x =   0, y =  50, relative = true }))
 
 -- Навигация по воркспейсам (9-профильная система, см. ws-navigate.sh)
 hl.bind(mainMod .. " + SHIFT + H", hl.dsp.exec_cmd(navigate .. " move-left"))
